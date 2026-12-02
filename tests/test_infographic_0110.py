@@ -31,7 +31,7 @@ class InfographicTests(unittest.TestCase):
         self.assertEqual(tuple(s for stage in model.stages for s in stage.steps),model.steps)
         text=' '.join(model.stages[1].details)
         for part in ['groupby','max()','reset_index','ciclos']:self.assertIn(part,text)
-        self.assertIn('Si trabajamos con pandas',model.stages[1].summary)
+        self.assertIn('Si df es una tabla de pandas',model.stages[1].summary)
         json.dumps(model.to_dict())
 
     def test_explicit_parameter_meanings_and_descending(self):

@@ -91,7 +91,7 @@ class StaticTests(unittest.TestCase):
 
     def test_serializable_no_ast(self):
         data = json.loads(json.dumps(pynotas.analizar(DECISION).to_dict()))
-        self.assertEqual(data['schema_version'], '0.11')
+        self.assertEqual(data['schema_version'], '0.14')
 
     def test_no_evaluation(self):
         with patch('builtins.eval', side_effect=AssertionError('eval forbidden')):
