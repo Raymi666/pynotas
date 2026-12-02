@@ -1,4 +1,5 @@
 """Vector teaching illustrations. Conceptual, never presented as observed data."""
+from .i18n import tr as _tr
 import math
 
 TEAL, BLUE, GOLD, PALE, INK = '#007F83', '#4C63CB', '#CB703C', '#E9F4F1', '#193844'
@@ -22,7 +23,7 @@ def draw(p,x,y,w,h,kind):
         for i,layer in enumerate(layers):
             for ax,ay in layer:
                 p.circle(ax,ay,7,[TEAL,BLUE,GOLD][i]);p.circle(ax,ay,2,'#FFFFFF')
-        for dx,label in [(10,'Entradas'),(w/2-15,'Capas'),(w-44,'Salidas')]:p.text(x+dx,y+h-9,label,7,INK)
+        for dx,label in [(10,_tr('Entradas')),(w/2-15,_tr('Capas')),(w-44,_tr('Salidas'))]:p.text(x+dx,y+h-9,label,7,INK)
     elif kind=='signal':
         p.line(x+13,y+46,x+w-12,y+46,'#CADCDD',.6)
         pts=[]
@@ -32,8 +33,8 @@ def draw(p,x,y,w,h,kind):
             pts.append((px,py))
         for a,b in zip(pts,pts[1:]):p.line(*a,*b,TEAL,1.8)
         for i in (13,46,79):p.circle(*pts[i],3.2,GOLD)
-        p.text(x+13,y+17,'MUESTRAS DE UNA SEÑAL',7.5,TEAL,'PyNotasBold')
-        for i,label in enumerate(['Datos','Cálculo','Indicador']):
+        p.text(x+13,y+17,_tr('MUESTRAS DE UNA SEÑAL'),7.5,TEAL,'PyNotasBold')
+        for i,label in enumerate([_tr('Datos'),_tr('Cálculo'),_tr('Indicador')]):
             xx=x+10+i*(w-20)/3
             p.rect(xx,y+76,(w-28)/3,20,'#FFFFFF',4)
             p.text(xx+4,y+89,label,7.2,INK)
@@ -47,9 +48,9 @@ def draw(p,x,y,w,h,kind):
         p.arrow(x+71,y+78,x+86,y+78)
         p.rect(x+88,y+19,w-98,27,'#DDE6F7',5)
         p.rect(x+88,y+65,w-98,27,'#F8E9DC',5)
-        p.text(x+94,y+36,'Aprender',8,BLUE,'PyNotasBold')
-        p.text(x+94,y+82,'Comprobar',8,'#8D491E','PyNotasBold')
-        p.text(x+13,y+16,'EJEMPLOS',7,TEAL,'PyNotasBold')
+        p.text(x+94,y+36,_tr('Aprender'),8,BLUE,'PyNotasBold')
+        p.text(x+94,y+82,_tr('Comprobar'),8,'#8D491E','PyNotasBold')
+        p.text(x+13,y+16,_tr('EJEMPLOS'),7,TEAL,'PyNotasBold')
     else:
         for i in range(3):
             p.rect(x+13,y+23+i*14,36,9,'#AFD4D1',3)
@@ -58,4 +59,4 @@ def draw(p,x,y,w,h,kind):
         p.text(x+89,y+51,'{ }',15,'#FFFFFF','PyNotasMono')
         p.arrow(x+128,y+46,x+w-24,y+46)
         p.circle(x+w-16,y+46,7,GOLD)
-        p.text(x+13,y+h-14,'Datos → instrucciones → salida',7.2,INK)
+        p.text(x+13,y+h-14,_tr('Datos → instrucciones → salida'),7.2,INK)

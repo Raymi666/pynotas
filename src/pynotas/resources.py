@@ -1,4 +1,5 @@
 """Glosario local de recursos conocidos. No importa ni inspecciona módulos."""
+from .i18n import tr as _tr, localize_static as _local
 import ast
 from dataclasses import replace
 from .model import Resource
@@ -49,14 +50,14 @@ def describe_import(node):
         if isinstance(node, ast.Import):
             qualified = alias.name
             binding = alias.asname or alias.name.split('.')[0]
-            fallback = "Recurso importado; su función no está en el glosario local."
+            fallback = _tr('Recurso importado; su función no está en el glosario local.')
         else:
             module = '.' * node.level + (node.module or '')
             qualified = module + '.' + alias.name
             binding = alias.asname or alias.name
-            fallback = ("Importa los nombres públicos disponibles; no se enumeran aquí."
-                        if alias.name == '*' else "Nombre importado; su función no está en el glosario local.")
-        purpose = GLOSSARY.get(qualified, fallback)
+            fallback = (_tr('Importa los nombres públicos disponibles; no se enumeran aquí.')
+                        if alias.name == '*' else _tr('Nombre importado; su función no está en el glosario local.'))
+        purpose = _local(GLOSSARY).get(qualified, fallback)
         access = (alias.asname or qualified) if isinstance(node, ast.Import) else binding
         resources.append(Resource(qualified, binding, alias.asname, purpose, access))
         display = alias.name
@@ -64,9 +65,9 @@ def describe_import(node):
             display += " · " + alias.asname
         names.append(display)
         summaries.append((alias.name + ": " if len(node.names) > 1 else "") + purpose)
-        alias_note = (f" En el código se usa el alias {alias.asname}." if alias.asname else
-                      f" El nombre disponible es {binding}." if alias.name != '*' else "")
-        details.append(f"{qualified}: {purpose}{alias_note} Importar prepara el recurso; no implica que sus funciones ya se hayan utilizado.")
+        alias_note = (_tr(' En el código se usa el alias {p0}.', p0=(alias.asname)) if alias.asname else
+                      _tr(' El nombre disponible es {p0}.', p0=(binding)) if alias.name != '*' else "")
+        details.append(_tr('{p0}: {p1}{p2} Importar prepara el recurso; no implica que sus funciones ya se hayan utilizado.', p0=(qualified), p1=(purpose), p2=(alias_note)))
     return ', '.join(names), tuple(summaries), ' '.join(details), tuple(resources)
 
 
@@ -109,16 +110,16 @@ def enrich_setup(blocks, statements, source):
                     resolved = bindings[local] + name[len(local):]
                     break
             if resolved == 'google.colab.drive.mount':
-                messages = ['Solicita conectar Drive para acceder a sus archivos desde Colab.']
+                messages = [_tr('Solicita conectar Drive para acceder a sus archivos desde Colab.')]
                 for kw in call.keywords:
                     if kw.arg == 'force_remount' and isinstance(kw.value, ast.Constant):
                         if kw.value.value is True:
-                            messages.append('force_remount=True solicita montar Drive de nuevo, aunque ya estuviera montado.')
+                            messages.append(_tr('force_remount=True solicita montar Drive de nuevo, aunque ya estuviera montado.'))
                         elif kw.value.value is False:
-                            messages.append('force_remount=False no solicita forzar un nuevo montaje.')
-                b = replace(b, kind='setup', title='Conectar Google Drive',
+                            messages.append(_tr('force_remount=False no solicita forzar un nuevo montaje.'))
+                b = replace(b, kind='setup', title=_tr('Conectar Google Drive'),
                             summaries=tuple(messages), explanation=' '.join(messages) +
-                            ' La lámina no comprueba si se concedió acceso ni si los archivos están disponibles.')
+                            _tr(' La lámina no comprueba si se concedió acceso ni si los archivos están disponibles.'))
             else:
                 active = False
         else:

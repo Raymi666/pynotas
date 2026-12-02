@@ -1,4 +1,4 @@
-include LICENSE README.md CHANGELOG.md
+include LICENSE README.md README.en.md CHANGELOG.md
 include CONTRIBUTING.md
 recursive-include docs *.md *.png
 recursive-include compat *.py *.toml *.md LICENSE

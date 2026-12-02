@@ -1,4 +1,5 @@
 """Code-native SVG sheets: a small concept, a process and the actual instructions."""
+from .i18n import tr as _tr
 from html import escape
 import textwrap
 from .model import is_preparation
@@ -42,22 +43,22 @@ def sheet_svg(model, lesson, prefix):
     c=Canvas()
     header_height=170 if len(textwrap.wrap(lesson.title,43)) == 1 else 220
     c.rect(0,0,1200,header_height,NAVY,r=0)
-    c.text(48,44,'PyNotas  /  PYTHON PASO A PASO',17,'#85ded0',True)
+    c.text(48,44,_tr('PyNotas  /  PYTHON PASO A PASO'),17,'#85ded0',True)
     y=c.paragraph(48,100,lesson.title,43,42,'white',49)
-    c.text(48,header_height-22,'Una explicación del código y de la idea que hay detrás.',21,'#cfe0e6')
-    c.text(48,header_height+45,'La idea, en simple',27,NAVY,True)
+    c.text(48,header_height-22,_tr('Una explicación del código y de la idea que hay detrás.'),21,'#cfe0e6')
+    c.text(48,header_height+45,_tr('La idea, en simple'),27,NAVY,True)
     y=c.paragraph(48,header_height+86,lesson.idea,91)+24
     if is_preparation(model):
         resources=[(r,b) for b in model.blocks for r in b.resources]
         for start in range(0,len(resources),2):
             row=resources[start:start+2]
-            height=max(102+29*len(textwrap.wrap(r.qualified_name,35))+28*len(textwrap.wrap(r.purpose,42))+25*len(textwrap.wrap('Nombre de uso: '+(r.access_name or r.binding),43)) for r,b in row)
+            height=max(102+29*len(textwrap.wrap(r.qualified_name,35))+28*len(textwrap.wrap(r.purpose,42))+25*len(textwrap.wrap(_tr('Nombre de uso: ')+(r.access_name or r.binding),43)) for r,b in row)
             for i,(r,b) in enumerate(row):
                 x=48+i*565
                 c.rect(x,y,539,height,'white','#d7e4e1')
                 yy=c.paragraph(x+24,y+37,r.qualified_name,35,24,TEAL,29)
                 yy=c.paragraph(x+24,yy+12,r.purpose,42,21,NAVY,28)
-                yy=c.paragraph(x+24,yy+14,'Nombre de uso: '+(r.access_name or r.binding),43,18,MUTED,25)
+                yy=c.paragraph(x+24,yy+14,_tr('Nombre de uso: ')+(r.access_name or r.binding),43,18,MUTED,25)
                 c.text(x+455,y+height-15,line_label(b),15,MUTED)
             y+=height+18
         for b in model.blocks:
@@ -66,9 +67,9 @@ def sheet_svg(model, lesson, prefix):
                 y=c.paragraph(48,y+62,' '.join(b.summaries),90)+18
     else:
         if model.blocks:
-            c.text(48,y+16,'Datos que se usan',23,NAVY,True)
-            c.text(426,y+16,'Lo que hace Python',23,NAVY,True)
-            c.text(804,y+16,'Lo que se obtiene',23,NAVY,True)
+            c.text(48,y+16,_tr('Datos que se usan'),23,NAVY,True)
+            c.text(426,y+16,_tr('Lo que hace Python'),23,NAVY,True)
+            c.text(804,y+16,_tr('Lo que se obtiene'),23,NAVY,True)
             y+=40
             for x,body,fill in [(48,lesson.incoming,'white'),(426,lesson.action,'#e2f0ec'),(804,lesson.outgoing,'#fff0dd')]:
                 c.rect(x,y,348,154,fill,'#d7e4e1')
@@ -76,9 +77,9 @@ def sheet_svg(model, lesson, prefix):
             c.arrow(394,y+77,prefix); c.arrow(772,y+77,prefix)
             y+=184
         else:
-            y=c.paragraph(48,y+10,'No hay instrucciones Python para representar.')+15
+            y=c.paragraph(48,y+10,_tr('No hay instrucciones Python para representar.'))+15
         if lesson.key != 'decision' and model.blocks:
-            c.text(48,y+17,'Así se lo pedimos a Python',27,NAVY,True)
+            c.text(48,y+17,_tr('Así se lo pedimos a Python'),27,NAVY,True)
             y+=43
             for b in focus_blocks(model,lesson):
                 title_rows=textwrap.wrap(b.title,35)
@@ -98,12 +99,12 @@ def sheet_svg(model, lesson, prefix):
                 y+=height+12
             omitted=len([b for b in model.blocks if b.kind!='import'])-len(focus_blocks(model,lesson))
             if omitted>0:
-                y=c.paragraph(48,y+18,f'{omitted} paso(s) adicional(es) en «Ver todos los pasos y su código».',93,18)+8
+                y=c.paragraph(48,y+18,_tr('{p0} paso(s) adicional(es) en «Ver todos los pasos y su código».', p0=(omitted)),93,18)+8
     y+=12
     meaning_rows=textwrap.wrap(lesson.meaning,87)
     c.rect(48,y,1104,92+len(meaning_rows)*30,NAVY)
-    c.text(72,y+39,'¿Cómo entenderlo?',27,'white',True)
+    c.text(72,y+39,_tr('¿Cómo entenderlo?'),27,'white',True)
     c.paragraph(72,y+78,lesson.meaning,87,23,'white')
     y+=117+len(meaning_rows)*30
-    c.text(48,y,'Los valores calculados se consultan en la salida original de la celda.',18,MUTED)
+    c.text(48,y,_tr('Los valores calculados se consultan en la salida original de la celda.'),18,MUTED)
     return c.svg(y+30,lesson.title,prefix)

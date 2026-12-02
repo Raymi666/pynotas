@@ -6,6 +6,27 @@ El código del alumno no se vuelve a ejecutar. Las explicaciones son reglas
 locales, no respuestas de un LLM. Los resultados del programa siguen perteneciendo
 a la ejecución original del notebook.
 
+## Idiomas y cadenas de datos (0.14.0)
+
+El mismo motor ofrece mensajes en español e inglés. El código y los nombres del
+estudiante se conservan. Consulta [la guía de idiomas](IDIOMAS.md).
+
+Las cadenas admitidas conectan `groupby`, selección de columnas, `max`, `min`,
+`mean`, `sum`, `count`, `median`, `std`, `agg`/`aggregate`, `reset_index` y
+`sort_values`. La lámina identifica la clave, la columna seleccionada, el cálculo
+y el destino. Un recorrido visual muestra esos pasos sin inventar resultados.
+Las opciones se conservan; las no descritas se identifican como opciones adicionales.
+
+La identidad de pandas debe proceder de imports y asignaciones reconocidos.
+Un nombre no identificado permite una explicación condicional. Si el resultado
+viene de ese supuesto, la condición también se conserva en pasos posteriores.
+Reasignaciones a otros objetos, argumentos `**opciones`, mutaciones `inplace=True`,
+agrupaciones por funciones o niveles y cadenas no admitidas usan la lectura general.
+No se evalúan los tipos reales ni la existencia de columnas. En instrucciones
+anidadas se conserva el alcance; el diagrama de cadena se usa en las etapas
+principales reconocidas. Las celdas extensas pueden usar la composición de lectura
+continua, que conserva la explicación pero no todos los diagramas compactos.
+
 ## Valores únicos y contexto del recorrido (0.13.1)
 
 `for col in cols: print(df[col].unique())` se explica como una consulta de los
@@ -25,8 +46,8 @@ jerárquicas ni los valores; la selección debe identificar una sola columna.
 
 El contexto del recorrido se limita al cuerpo correspondiente. Una reasignación
 de sus nombres lo invalida; no se traslada a una función definida dentro del bucle
-ni a instrucciones posteriores al mismo. Las comprensiones y otras cadenas de
-métodos todavía usan las explicaciones anteriores.
+ni a instrucciones posteriores al mismo. Las comprensiones usan las explicaciones anteriores; las cadenas admitidas
+en 0.14 se describen en la sección anterior.
 
 ## Cobertura de redes neuronales y SHAP (desde 0.13.0)
 
@@ -56,6 +77,9 @@ No se inventan predicciones, unidades, tamaños de tensores, causas ni mejoras d
 desempeño. `sample` documenta la diferencia de comportamiento desde SHAP 0.42.
 
 ## Referencias primarias de revisión
+
+- [Agrupación de pandas](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html)
+- [Ordenación de pandas](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.sort_values.html)
 
 - [Valores únicos de una serie de pandas](https://pandas.pydata.org/docs/reference/api/pandas.Series.unique.html)
 - [Lectura CSV y lectores por bloques](https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html)

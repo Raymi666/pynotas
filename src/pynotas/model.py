@@ -80,6 +80,7 @@ class TeachingStage:
     details: tuple[str, ...] = ()
     summary: str = ""
     tip: str = ""
+    flow: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -98,7 +99,7 @@ class PedagogicalModel:
     objective: str
     level: str
     notes: tuple[str, ...] = ()
-    schema_version: str = "0.11"
+    schema_version: str = "0.14"
     context: str = "auto"
     theories: tuple = ()
     steps: tuple[ReadingStep, ...] = ()
@@ -106,6 +107,7 @@ class PedagogicalModel:
     stages: tuple[TeachingStage, ...] = ()
     figures: tuple[CapturedFigure, ...] = ()
     capture_notes: tuple[str, ...] = ()
+    language: str = "es"
 
     def to_dict(self):
         return asdict(self)

@@ -4,6 +4,42 @@ import sys
 import unittest
 
 class AutomaticImportTests(unittest.TestCase):
+    def test_first_english_render_does_not_localize_global_glossaries(self):
+        self.run_program('''
+import pynotas
+for lang in ('en','es','en'):
+    html=pynotas.generar('def double(x):\\n    return x*2',idioma=lang,descargas=False)
+    assert ('Store' not in html) if lang=='es' else ('Return' in html)
+from pynotas.lessons import LESSONS
+assert LESSONS['function'].title=='Dar un nombre a una tarea para reutilizarla'
+assert 'context' in LESSONS and 'patterns' in LESSONS
+''')
+
+    def test_switch_language_keeps_one_observer_and_one_execution(self):
+        self.run_program('''
+from IPython.core.interactiveshell import InteractiveShell
+from IPython.utils.capture import capture_output
+shell=InteractiveShell.instance()
+import pynotas
+from pynotas.notebook import SLOT
+pynotas.enable(shell=shell, downloads=False)
+observer=getattr(shell,SLOT)
+shell.user_ns['counter']=0
+with capture_output() as output:
+    shell.run_cell('counter += 1\\nprint(counter)',store_history=True)
+assert shell.user_ns['counter']==1 and output.stdout=='1\\n'
+assert len(output.outputs)==1 and observer.last_model.language=='en'
+assert 'Open PyNotas explanation' in output.outputs[0].data['text/html']
+pynotas.activar(shell=shell,idioma='es',descargas=False)
+assert getattr(shell,SLOT) is observer
+assert shell.events.callbacks['post_run_cell'].count(observer.after_cell)==1
+with capture_output() as output:
+    shell.run_cell('counter += 1\\nprint(counter)',store_history=True)
+assert shell.user_ns['counter']==2 and output.stdout=='2\\n'
+assert len(output.outputs)==1 and observer.last_model.language=='es'
+assert 'Ver explicación de PyNotas' in output.outputs[0].data['text/html']
+''')
+
     def run_program(self, code, auto='1'):
         env = dict(os.environ, PYNOTAS_AUTOACTIVAR=auto)
         p = subprocess.run([sys.executable, '-c', code], env=env, capture_output=True, text=True, timeout=30)

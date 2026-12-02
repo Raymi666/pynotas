@@ -1,14 +1,35 @@
 # PyNotas
 
-**Tu código, explicado paso a paso.** Biblioteca pedagógica abierta en español.
+**Tu código, explicado paso a paso.** Biblioteca pedagógica abierta en español e inglés.
 
-PyNotas convierte código Python en apuntes visuales en español para acompañar el
+Español · [English](README.en.md)
+
+PyNotas convierte código Python en apuntes visuales en español o inglés para acompañar el
 aprendizaje. Puedes usarla con código escrito por ti o generado con ayuda de un LLM.
 Identifica operaciones conocidas, explica sus pasos y parámetros y organiza las
 notas en láminas descargables. Funciona mediante análisis estático y plantillas:
 no necesita un LLM ni una API, y no vuelve a ejecutar tu código.
 
 ![Ejemplo de notas de PyNotas](https://raw.githubusercontent.com/Raymi666/pynotas/main/docs/ejemplo.png)
+
+## Novedades de 0.14.0
+
+- Español e inglés en la misma biblioteca, incluidos los controles y las descargas.
+- Explicaciones concretas de cadenas de pandas: origen, columnas, cálculo y destino.
+- Recorrido visual de los datos para agrupaciones y ordenaciones reconocidas.
+- Se conservan las explicaciones de redes neuronales y SHAP en ambos idiomas.
+
+El español sigue activo con `import pynotas`. Para inglés:
+
+```python
+import pynotas
+pynotas.enable(language="en")
+```
+
+Para volver al español: `pynotas.activar(idioma="es")`. No cambian los nombres de
+variables, los comentarios ni los textos del código del estudiante. El cambio
+se aplica a las próximas notas; no vuelve a ejecutar las celdas anteriores.
+Prueba el [notebook bilingüe](examples/02_Bilingual.ipynb).
 
 ## Novedades de 0.13.1
 
@@ -45,7 +66,7 @@ Si ya la tenías instalada, actualiza con `%pip install --upgrade pynotas`.
 Para usar exactamente esta versión en una clase:
 
 ```python
-%pip install --upgrade "pynotas==0.13.1"
+%pip install --upgrade "pynotas==0.14.0"
 ```
 
 Después reinicia la sesión de Colab o el kernel de Jupyter, vuelve a ejecutar
@@ -97,13 +118,13 @@ Los límites del motor y de captura se mantienen respecto de SURF IA 0.11.0.
 
 La biblioteca antes se distribuía como `surfia-pedagogia` y se importaba con
 `import surfia`. El nuevo nombre es `pynotas` en ambos casos. El paquete de
-compatibilidad `surfia-pedagogia==0.13.1` depende de PyNotas 0.13.1 y conserva
+compatibilidad `surfia-pedagogia==0.14.0` depende de PyNotas 0.14.0 y conserva
 los imports anteriores. No contiene una segunda copia del motor.
 
 Para actualizar una clase que todavía usa `import surfia`:
 
 ```python
-%pip install --upgrade "surfia-pedagogia==0.13.1"
+%pip install --upgrade "surfia-pedagogia==0.14.0"
 ```
 
 Reinicia la sesión. Los notebooks anteriores pueden seguir usando `import surfia`.

@@ -231,6 +231,11 @@ def update_bindings(node,names):
     elif isinstance(node,(ast.Assign,ast.AnnAssign)):
         targets=node.targets if isinstance(node,ast.Assign) else [node.target]
         value=instance(node.value,names) if node.value is not None else ''
+        if not value and node.value is not None:
+            from .data_chains import describe
+            chain = describe(node, names)
+            if chain:
+                value = chain.result_type
         for target in targets:
             for n in ast.walk(target):
                 if isinstance(n,ast.Name) and isinstance(n.ctx,(ast.Store,ast.Del)):

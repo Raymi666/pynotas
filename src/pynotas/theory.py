@@ -1,4 +1,5 @@
 """Reviewed theory, selected from syntax. No evaluation or runtime-object access."""
+from .i18n import tr as _tr, localize_static as _local
 import ast
 from dataclasses import dataclass, replace
 
@@ -85,10 +86,10 @@ def import_bindings(tree, initial=None):
 
 
 def enrich(blocks, statements, context='auto', bindings=None):
-    if context not in CONTEXTS:raise ValueError('Contexto válido: '+', '.join(CONTEXTS))
+    if context not in CONTEXTS:raise ValueError(_tr('Contexto válido: ')+', '.join(CONTEXTS))
     from . import ml
-    catalog = {**CATALOG, **ml.CATALOG}
-    operations = {**OPERATIONS, **ml.OPERATIONS}
+    catalog = {**_local(CATALOG), **_local(ml.CATALOG)}
+    operations = {**_local(OPERATIONS), **_local(ml.OPERATIONS)}
     aliases = dict(DEFAULT_ALIASES); aliases.update(bindings or {})
     values, theories = {}, []
     def qualified(node):
@@ -158,7 +159,7 @@ def enrich(blocks, statements, context='auto', bindings=None):
         for key in keys:
             item=catalog[key]
             meaning=item[2]
-            if context=='vibraciones' and key=='rms':meaning='En vibraciones, resume la magnitud de la señal medida. '+meaning
+            if context=='vibraciones' and key=='rms':meaning=_tr('En vibraciones, resume la magnitud de la señal medida. ')+meaning
             theories.append(Theory(key,item[0],item[1],meaning,item[3],item[4],node.lineno))
         if keys:
             first=catalog[keys[0]]
@@ -169,14 +170,14 @@ def enrich(blocks, statements, context='auto', bindings=None):
                 if ml.operation(invocation,aliases)==keys[0] and q.startswith('@'):
                     method=q.rpartition('.')[2]
                     if keys[0] in {'scaling','pca','kmeans'}:
-                        action={'fit':'Aprende los parámetros con los datos indicados.',
-                                'transform':'Aplica la transformación aprendida a los datos indicados.',
-                                'fit_transform':'Aprende los parámetros y transforma esos mismos datos.',
-                                'fit_predict':'Aprende los grupos y devuelve sus asignaciones.',
-                                'predict':'Asigna los datos a los centros aprendidos.'}.get(method)
+                        action={'fit':_tr('Aprende los parámetros con los datos indicados.'),
+                                'transform':_tr('Aplica la transformación aprendida a los datos indicados.'),
+                                'fit_transform':_tr('Aprende los parámetros y transforma esos mismos datos.'),
+                                'fit_predict':_tr('Aprende los grupos y devuelve sus asignaciones.'),
+                                'predict':_tr('Asigna los datos a los centros aprendidos.')}.get(method)
                         if action:summary=method+': '+action
                     break
-            if b.writes: summary+=' Guarda el resultado en '+', '.join(b.writes)+'.'
+            if b.writes: summary+=_tr(' Guarda el resultado en ')+', '.join(b.writes)+'.'
             if not (keys[0]=='scaling' and b.topics in {('scale',),('scale_fit',)}):
                 b=replace(b,title=first[0],summaries=(summary,),topics=tuple(dict.fromkeys(b.topics+tuple(keys))))
         result.append(b)

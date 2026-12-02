@@ -1,4 +1,5 @@
 """An adaptive Letter infographic, shared by the notebook, PDF and JPG."""
+from .i18n import tr as _tr
 from .layout import Page,wrap,fonts
 from .reading_layout import ReadingDocument
 from .artwork import theme_for
@@ -48,15 +49,17 @@ def source_rows(stage,width):
 def plan(stage,width):
     title=wrap(stage.title,width-92,11,'PyNotasBold')
     summary=wrap(stage.summary,width-24,10)
-    scope_text=' / '.join(stage.steps[0].scope).replace('Si es verdadero · ','Si se cumple: ').replace('Si es falso · ','Si no se cumple: ')
+    scope_text=' / '.join(stage.steps[0].scope).replace(_tr('Si es verdadero · '),_tr('Si se cumple: ')).replace(_tr('Si es falso · '),_tr('Si no se cumple: '))
     scope=wrap(scope_text,width-24,8.5,'PyNotasBold') if scope_text else []
     rows=source_rows(stage,width-20)
     details=[wrap(detail,width-35,9.2) for detail in stage.details]
     tip=wrap(stage.tip,width-36,9) if stage.tip else []
+    flow=[wrap(label,width-52,8.6) for label in stage.flow]
     height=36+len(title)*13+len(summary)*13+len(scope)*11+12+len(rows)*10.5+12
     if details:height+=19+sum(len(d)*12+4 for d in details)
     if tip:height+=len(tip)*12+12
-    return dict(title=title,summary=summary,scope=scope,code=rows,details=details,tip=tip,height=height)
+    if flow:height+=22+sum(max(22,len(lines)*11+8) for lines in flow)
+    return dict(title=title,summary=summary,scope=scope,code=rows,details=details,tip=tip,flow=flow,height=height)
 
 
 def draw_card(p,x,y,w,stage,index,design):
@@ -89,8 +92,18 @@ def draw_card(p,x,y,w,stage,index,design):
             start=end
         yy+=10.5
     yy+=8
+    if design['flow']:
+        p.text(x+12,yy+4,_tr('EL RECORRIDO DE LOS DATOS'),7.5,accent,'PyNotasBold');yy+=20
+        for i,lines in enumerate(design['flow']):
+            row_height=max(22,len(lines)*11+8)
+            if i<len(design['flow'])-1:
+                p.arrow(x+18,yy+4,x+18,yy+row_height-7,accent)
+            p.circle(x+18,yy-3,3,accent)
+            for j,line in enumerate(lines):p.text(x+29,yy+j*11,line,8.6,INK)
+            yy+=row_height
+        yy+=2
     if design['details']:
-        p.text(x+12,yy+4,'QUÉ SIGNIFICA CADA PARTE',7.5,accent,'PyNotasBold');yy+=19
+        p.text(x+12,yy+4,_tr('QUÉ SIGNIFICA CADA PARTE'),7.5,accent,'PyNotasBold');yy+=19
         for lines in design['details']:
             p.circle(x+14,yy-3,1.6,accent)
             for line in lines:p.text(x+22,yy,line,9.2,INK);yy+=12
@@ -105,15 +118,15 @@ class Builder:
     def __init__(self,model,rep):
         self.model=model;self.rep=rep;self.pages=[];self.theme=theme_for(model,rep)
         self.practice_slot=None
-        self.title=model.case.title if model.case else 'Entiende lo que hace tu código'
-        if any(s.kind=='group' for s in model.stages):self.title='De una tabla a un resumen visual' if any(s.kind=='plot' for s in model.stages) else 'Agrupar, calcular y ordenar datos'
+        self.title=model.case.title if model.case else _tr('Entiende lo que hace tu código')
+        if any(s.kind=='group' for s in model.stages):self.title=_tr('De una tabla a un resumen visual') if any(s.kind=='plot' for s in model.stages) else _tr('Agrupar, calcular y ordenar datos')
         self.new_page()
 
     @property
     def page(self):return self.pages[-1]
 
     def new_page(self):
-        if len(self.pages)>=24:raise ValueError('La lámina supera 24 páginas. Divide la celda en tareas.')
+        if len(self.pages)>=24:raise ValueError(_tr('La lámina supera 24 páginas. Divide la celda en tareas.'))
         p=Page(self.title,width=W,height=H);self.pages.append(p)
         p.rect(0,0,W,H,'#FFFFFF',0)
         p.rect(M,18,W-2*M,67,NAVY,10)
@@ -123,8 +136,8 @@ class Builder:
         yy=63
         for row in title_lines:p.text(M+16,yy,row,11,'#E7F2FC','PyNotasBold');yy+=13
         self.y=max(95,yy+15)
-        p.text(M,self.y,'VAMOS LÍNEA A LÍNEA · PASO A PASO',8.5,NAVY,'PyNotasBold')
-        p.text(438,self.y,'CARTA / v'+__version__,8,MUTED)
+        p.text(M,self.y,_tr('VAMOS LÍNEA A LÍNEA · PASO A PASO'),8.5,NAVY,'PyNotasBold')
+        p.text(438,self.y,_tr('CARTA / v')+__version__,8,MUTED)
         self.y+=17
 
     def ensure(self,height):
@@ -161,17 +174,17 @@ class Builder:
             self.ensure(h+56)
             p=self.page;y=self.y
             p.rect(M,y,W-2*M,h+48,'#EDF4FB',9)
-            p.text(M+12,y+18,'RESULTADO REAL DE TU CELDA'+(f' · {i}' if len(self.model.figures)>1 else ''),9,NAVY,'PyNotasBold')
+            p.text(M+12,y+18,_tr('RESULTADO REAL DE TU CELDA')+(f' · {i}' if len(self.model.figures)>1 else ''),9,NAVY,'PyNotasBold')
             p.image((W-w)/2,y+26,w,h,figure)
-            p.text(M+12,y+h+40,'Imagen ya mostrada por Python; incorporada sin repetir el cálculo.',7.8,MUTED)
+            p.text(M+12,y+h+40,_tr('Imagen ya mostrada por Python; incorporada sin repetir el cálculo.'),7.8,MUTED)
             self.y+=h+60
         for note in self.model.capture_notes:
             lines=wrap(note,W-2*M,8.5);self.ensure(len(lines)*12+8)
             for line in lines:self.page.text(M,self.y+9,line,8.5,MUTED);self.y+=12
 
     def practice(self):
-        text='Cambia una opción o un dato. Predice qué cambiará y ejecuta de nuevo para comprobarlo.'
-        if any(s.kind=='sort' and any('ascending=False' in d for d in s.details) for s in self.model.stages):text='Cambia ascending=False por True. ¿Qué categoría debería aparecer primero? Compruébalo.'
+        text=_tr('Cambia una opción o un dato. Predice qué cambiará y ejecuta de nuevo para comprobarlo.')
+        if any(s.kind=='sort' and any('ascending=False' in d for d in s.details) for s in self.model.stages):text=_tr('Cambia ascending=False por True. ¿Qué categoría debería aparecer primero? Compruébalo.')
         if self.practice_slot:
             p,x,y,width=self.practice_slot
         else:
@@ -181,16 +194,16 @@ class Builder:
         height=max(60,42+len(lines)*12)
         p.rect(x,y,width,height,'#FFF5D8',8)
         icon(p,x+12,y+17,'tools','#997117')
-        p.text(x+52,y+18,'AHORA TE TOCA A TI',9,INK,'PyNotasBold')
+        p.text(x+52,y+18,_tr('AHORA TE TOCA A TI'),9,INK,'PyNotasBold')
         for j,line in enumerate(lines):p.text(x+52,y+34+j*12,line,9.5,INK)
         if not self.practice_slot:self.y+=height+10
 
     def finish(self):
         for i,p in enumerate(self.pages,1):
             p.line(M,759,W-M,759,'#D7E5EE')
-            p.text(M,773,'PyNotas · Aprende Python leyendo tus propios pasos',7.6,NAVY,'PyNotasBold')
+            p.text(M,773,_tr('PyNotas · Aprende Python leyendo tus propios pasos'),7.6,NAVY,'PyNotasBold')
             p.text(528,773,f'{i} / {len(self.pages)}',8,MUTED)
-            p.text(M,785,'Lectura sin repetir cálculos. Conserva la salida original. Carta 21,59 × 27,94 cm.',7,MUTED)
+            p.text(M,785,_tr('Lectura sin repetir cálculos. Conserva la salida original. Carta 21,59 × 27,94 cm.'),7,MUTED)
         return ReadingDocument(self.title,self.theme,self.pages)
 
 
@@ -213,7 +226,7 @@ def build(model,representation):
             p.rect(514,760,74,16,'#FFFFFF',0);p.text(528,773,f'{i} / {len(doc.pages)}',8,MUTED)
         return doc
     b=Builder(model,representation);b.cards();b.results();b.practice()
-    if model.objective!='Comprender cómo los datos se transforman en un resultado':
-        lines=wrap('Objetivo: '+model.objective,W-2*M,9)
+    if model.objective!=_tr('Comprender cómo los datos se transforman en un resultado'):
+        lines=wrap(_tr('Objetivo: ')+model.objective,W-2*M,9)
         for line in lines:b.ensure(13);b.page.text(M,b.y+9,line,9,INK);b.y+=13
     return b.finish()

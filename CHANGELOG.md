@@ -1,3 +1,12 @@
+# 0.14.0 — 2026-12-01
+
+- Español e inglés mediante `activar(idioma="en")` o `enable(language="en")`; español predeterminado. HTML, PDF y JPG conservan el idioma del modelo.
+- Catálogo local de traducciones con campos protegidos: no modifica código, identificadores, textos del estudiante ni objetivos personalizados. Sin LLM ni servicios externos.
+- Explicaciones concretas de `groupby`, selección de columnas, agregación, `reset_index` y `sort_values`, con un recorrido visual del origen al destino.
+- Inferencia conservadora: una tabla no identificada se presenta como supuesto; las reasignaciones y opciones ambiguas impiden afirmaciones específicas.
+- Conserva SHAP/Keras/PyTorch, notas plegadas, captura de figuras y ejecución única. Cambiar idioma reutiliza el observador.
+- README en inglés, guía de idiomas y notebook bilingüe reproducible.
+
 # 0.13.1 — 2026-11-23
 
 - `print(df[col].unique())` explica los valores distintos de la columna y su relación con el recorrido de `cols`.

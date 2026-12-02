@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pynotas"
-version = "0.13.1"
-description = "Láminas visuales en español para comprender código Python y sus conceptos"
+version = "0.14.0"
+description = "Visual Python cheatsheets in Spanish and English: understand your code step by step"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{name = "Raymi Vásquez"}, {name = "PyNotas contributors"}]
 requires-python = ">=3.10"
-keywords = ["education", "python", "jupyter", "colab", "spanish"]
+keywords = ["education", "python", "jupyter", "colab", "spanish", "english", "cheatsheet"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Education",
@@ -19,6 +19,8 @@ classifiers = [
   "Programming Language :: Python :: 3 :: Only",
   "Operating System :: OS Independent",
   "Topic :: Education",
+  "Natural Language :: Spanish",
+  "Natural Language :: English",
 ]
 dependencies = ["reportlab>=4.2,<5", "pypdfium2>=4.30,<6", "pillow>=10,<13"]
 
@@ -38,4 +40,4 @@ pynotas = "pynotas.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-pynotas = ["fonts/*.ttf", "fonts/LICENSE_DEJAVU"]
+pynotas = ["fonts/*.ttf", "fonts/LICENSE_DEJAVU", "locales/*.json"]
