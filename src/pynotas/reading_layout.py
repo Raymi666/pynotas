@@ -1,4 +1,5 @@
 """A single continuous source/explanation sheet, shared by HTML, PDF and JPG."""
+from .i18n import tr as _tr, localize_static as _local
 from dataclasses import dataclass
 from .layout import Page, wrap, fonts, NAVY, INK, MUTED, LINE
 from .artwork import theme_for
@@ -48,14 +49,14 @@ def code_rows(step):
 
 def build(model,representation):
     theme=theme_for(model,representation)
-    lesson=LESSONS.get(representation.lesson_key,LESSONS['generic'])
+    lesson=_local(LESSONS).get(representation.lesson_key,_local(LESSONS)['generic'])
     case=model.case
     title=case.title if case else (model.theories[0].title if model.theories else lesson.title)
     p=Page(title,width=SHEET_WIDTH)
     p.rect(0,0,SHEET_WIDTH,1,PAPER,0)  # Height filled in after measuring the content.
     p.rect(0,0,8,1,theme.accent,0)
     p.text(LEFT,34,'PyNotas',16,NAVY,'PyNotasBold')
-    p.text(142,34,'PYTHON · LÍNEA A LÍNEA',9,theme.accent,'PyNotasBold')
+    p.text(142,34,_tr('PYTHON · LÍNEA A LÍNEA'),9,theme.accent,'PyNotasBold')
     p.text(744,34,'v'+__version__,9,MUTED)
     p.line(LEFT,48,RIGHT,48,LINE)
     y=p.paragraph(LEFT,82,title,768,25,NAVY,'PyNotasBold',31)+1
@@ -74,16 +75,16 @@ def build(model,representation):
             for j,row in enumerate(rows):p.text(x+10,y+29+j*14,row,10,NAVY,'PyNotasBold')
             if i<count-1:p.arrow(x+w+4,y+h/2,x+w+16,y+h/2,theme.accent)
         y+=h+19
-    p.text(LEFT,y,'PASO A PASO',11,theme.accent,'PyNotasBold')
-    p.text(168,y,'Orden de lectura; las condiciones indican qué pasos pueden ejecutarse.',9,MUTED)
+    p.text(LEFT,y,_tr('PASO A PASO'),11,theme.accent,'PyNotasBold')
+    p.text(168,y,_tr('Orden de lectura; las condiciones indican qué pasos pueden ejecutarse.'),9,MUTED)
     y+=24
-    p.text(CODE_X,y,'TU CÓDIGO · LÍNEAS ORIGINALES',8.5,MUTED,'PyNotasBold')
-    p.text(TEXT_X,y,'QUÉ HACE Y PARA QUÉ SIRVE',8.5,MUTED,'PyNotasBold')
+    p.text(CODE_X,y,_tr('TU CÓDIGO · LÍNEAS ORIGINALES'),8.5,MUTED,'PyNotasBold')
+    p.text(TEXT_X,y,_tr('QUÉ HACE Y PARA QUÉ SIRVE'),8.5,MUTED,'PyNotasBold')
     y+=15
     previous_scope=()
     for index,step in enumerate(model.steps,1):
         if step.scope != previous_scope and not (step.kind=='clause' and not step.scope):
-            scope=' / '.join(step.scope) if step.scope else 'Continúa fuera de la estructura anterior'
+            scope=' / '.join(step.scope) if step.scope else _tr('Continúa fuera de la estructura anterior')
             scope_rows=wrap(scope,728,9,'PyNotasBold')
             h=15+len(scope_rows)*13
             p.rect(LEFT,y,768,h,theme.light,3)
@@ -124,10 +125,10 @@ def build(model,representation):
         p.line(CODE_X,y,RIGHT,y,LINE,.6)
         y+=18
     if not model.steps:
-        y=p.paragraph(LEFT,y,'No hay instrucciones Python para explicar. Los comentarios son notas para quien lee el código.',768,11)+10
+        y=p.paragraph(LEFT,y,_tr('No hay instrucciones Python para explicar. Los comentarios son notas para quien lee el código.'),768,11)+10
         if model.source.strip():
             y=p.paragraph(LEFT,y,model.source,768,10,MUTED,'PyNotasMono')+10
-    p.text(LEFT,y+5,'LA IDEA DEL CASO',11,theme.accent,'PyNotasBold');y+=23
+    p.text(LEFT,y+5,_tr('LA IDEA DEL CASO'),11,theme.accent,'PyNotasBold');y+=23
     facts=[];sources=[]
     if case:
         facts.extend(case.facts);sources.extend(case.sources)
@@ -146,19 +147,19 @@ def build(model,representation):
         p.rect(LEFT,y,3,h,theme.accent,1)
         for j,row in enumerate(rows):p.text(LEFT+16,y+17+j*15,row,10.5,INK)
         y+=h+6
-    if model.objective!='Comprender cómo los datos se transforman en un resultado':
-        y=p.paragraph(LEFT,y+14,'Objetivo: '+model.objective,768,10)+10
+    if model.objective!=_tr('Comprender cómo los datos se transforman en un resultado'):
+        y=p.paragraph(LEFT,y+14,_tr('Objetivo: ')+model.objective,768,10)+10
     if sources:
         y+=12
-        p.text(LEFT,y,'Referencia de las operaciones',8,MUTED,'PyNotasBold');y+=13
+        p.text(LEFT,y,_tr('Referencia de las operaciones'),8,MUTED,'PyNotasBold');y+=13
         for source in dict.fromkeys(sources):y=p.paragraph(LEFT,y,source,768,8,MUTED,step=11)
     y+=20
     p.line(LEFT,y,RIGHT,y,LINE)
-    p.text(LEFT,y+17,'Una celda · una lámina · código y explicación juntos',9,theme.accent,'PyNotasBold')
-    y=p.paragraph(LEFT,y+34,'Lectura del código, sin volver a ejecutarlo. No verifica valores ni caminos ejecutados. Resultados en la salida original.',768,8,MUTED,step=11)
+    p.text(LEFT,y+17,_tr('Una celda · una lámina · código y explicación juntos'),9,theme.accent,'PyNotasBold')
+    y=p.paragraph(LEFT,y+34,_tr('Lectura del código, sin volver a ejecutarlo. No verifica valores ni caminos ejecutados. Resultados en la salida original.'),768,8,MUTED,step=11)
     p.height=max(430,y+18)
     if p.height>12000:
-        raise ValueError('La lámina es demasiado larga para descargarla con letra legible. Divide esta celda en tareas más pequeñas.')
+        raise ValueError(_tr('La lámina es demasiado larga para descargarla con letra legible. Divide esta celda en tareas más pequeñas.'))
     p.ops[0]=('rect',0,0,SHEET_WIDTH,p.height,PAPER,0)
     p.ops[1]=('rect',0,0,8,p.height,theme.accent,0)
     return ReadingDocument(title,theme,[p])

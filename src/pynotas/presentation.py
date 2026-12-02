@@ -1,14 +1,17 @@
 """Accessible notebook shell: one outer disclosure and self-contained downloads."""
+from .i18n import tr as _tr
 import base64
 from html import escape
 import uuid
 from .layout import build
 from .exports import pdf_bytes,jpg_pages
+from .i18n import model_language
 
 
 
+@model_language
 def render(model,representation,executed=False,*,collapsed=False,downloads=True):
-    if not isinstance(collapsed,bool) or not isinstance(downloads,bool):raise TypeError('oculto y descargas deben ser booleanos.')
+    if not isinstance(collapsed,bool) or not isinstance(downloads,bool):raise TypeError(_tr('oculto y descargas deben ser booleanos.'))
     ident='pynotas-'+uuid.uuid4().hex
     doc=build(model,representation)
     css=f'''<style>
@@ -30,13 +33,13 @@ def render(model,representation,executed=False,*,collapsed=False,downloads=True)
     links=''
     if downloads:
         pdf=pdf_bytes(doc)
-        links='<a download="PyNotas.pdf" href="data:application/pdf;base64,'+base64.b64encode(pdf).decode()+'">Descargar PDF</a>'
+        links='<a download="PyNotas.pdf" href="data:application/pdf;base64,'+base64.b64encode(pdf).decode()+'">'+_tr('Descargar PDF')+'</a>'
         for i,data in enumerate(jpg_pages(pdf),1):
-            label='Descargar JPG' if len(doc.pages)==1 else f'JPG · página {i}'
+            label=_tr('Descargar JPG') if len(doc.pages)==1 else _tr('JPG · página {p0}', p0=(i))
             name='PyNotas.jpg' if len(doc.pages)==1 else f'PyNotas_{i:02d}.jpg'
             links+=f'<a download="{name}" href="data:image/jpeg;base64,{base64.b64encode(data).decode()}">{label}</a>'
     # Preserve exact source for copy/paste/accessibility, including blank lines/Unicode.
-    source='<pre class="sr-only" aria-label="Código fuente completo">'+escape(model.source)+'</pre>'
-    status='La celda terminó; sus resultados están en la salida original.' if executed else 'Lámina generada leyendo el código, sin ejecutarlo.'
-    content=pages+f'<nav class="downloads" aria-label="Descargar la lámina">{links}</nav><p>{escape(status)}</p>'+source
-    return css+f'<details id="{ident}" data-topic="{representation.lesson_key}"'+('' if collapsed else ' open')+'><summary><span class="open-label">Ver explicación de PyNotas</span><span class="close-label">Ocultar explicación de PyNotas</span></summary>'+content+'</details>'
+    source='<pre class="sr-only" aria-label="'+_tr('Código fuente completo')+'">'+escape(model.source)+'</pre>'
+    status=_tr('La celda terminó; sus resultados están en la salida original.') if executed else _tr('Lámina generada leyendo el código, sin ejecutarlo.')
+    content=pages+f'<nav class="downloads" aria-label="{_tr("Descargar la lámina")}">{links}</nav><p>{escape(status)}</p>'+source
+    return css+f'<details id="{ident}" lang="{model.language}" data-topic="{representation.lesson_key}"'+('' if collapsed else ' open')+'><summary><span class="open-label">'+_tr('Ver explicación de PyNotas')+'</span><span class="close-label">'+_tr('Ocultar explicación de PyNotas')+'</span></summary>'+content+'</details>'

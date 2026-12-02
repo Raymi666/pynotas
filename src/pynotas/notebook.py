@@ -1,4 +1,5 @@
 """Observador posterior a la ejecución. Nunca invoca run_cell/exec/eval."""
+from .i18n import tr as _tr
 import ast
 import os
 from dataclasses import replace
@@ -66,6 +67,11 @@ class Observer:
         except Exception:self.finish_capture()
 
     def after_cell(self, result):
+        from .i18n import using_language
+        with using_language(self.options.get('idioma', 'es')):
+            return self._after_cell(result)
+
+    def _after_cell(self, result):
         capture=self.finish_capture()
         if self.busy or not self.active or result is None:
             return
@@ -73,7 +79,7 @@ class Observer:
             from .theory import DEFAULT_ALIASES
             self.bindings = {name: '' for name in {**DEFAULT_ALIASES, **self.bindings}}
             # A failing cell may have partially rebound names, including np.
-            self.last_error = "Celda con error: se conserva la salida original y se omite la lámina."
+            self.last_error = _tr('Celda con error: se conserva la salida original y se omite la lámina.')
             return
         source = getattr(getattr(result, "info", None), "raw_cell", "")
         if not source.strip() or any(marker in source for marker in ("# pynotas: omitir", "# surfia: omitir")):
@@ -94,8 +100,8 @@ class Observer:
             from .theory import import_bindings
             previous_bindings = dict(self.bindings)
             self.bindings = import_bindings(tree, self.bindings)
-            model = analyze(source, self.options["objetivo"], self.options["nivel"], context=self.options["contexto"], bindings=previous_bindings)
-            if capture:model=replace(model,figures=capture.figures,capture_notes=tuple(capture.notes))
+            model = analyze(source, self.options["objetivo"], self.options["nivel"], context=self.options["contexto"], bindings=previous_bindings, language=self.options.get('idioma', 'es'))
+            if capture:model=replace(model,figures=capture.figures,capture_notes=tuple(_tr(note) for note in capture.notes))
             representation = select(model, self.options["formato"])
             html = render(model, representation, executed=True, collapsed=self.options["oculto"], downloads=self.options["descargas"])
             from IPython.display import HTML, display
@@ -105,35 +111,37 @@ class Observer:
             self.last_representation = representation
             self.last_error = None
         except (SyntaxError, ValueError, RecursionError) as error:
-            self.last_error = f"Lámina omitida: {type(error).__name__}: {error}"
+            self.last_error = _tr('Lámina omitida: {p0}: {p1}', p0=(type(error).__name__), p1=(error))
         except Exception as error:
             # Rendering must not change the outcome of the user's cell.
-            self.last_error = f"No se pudo generar la lámina: {type(error).__name__}: {error}"
+            self.last_error = _tr('No se pudo generar la lámina: {p0}: {p1}', p0=(type(error).__name__), p1=(error))
         finally:
             self.busy = False
 
 
 def activate(formato="auto", apariencia="pynotas", nivel="inicial",
              objetivo="Comprender cómo los datos se transforman en un resultado", shell=None,
-             oculto=True, descargas=True, contexto="auto", capturar_graficos=True):
+             oculto=True, descargas=True, contexto="auto", capturar_graficos=True, idioma="es"):
+    from .i18n import validate
+    validate(idioma)
     from .theory import CONTEXTS
     if not isinstance(oculto,bool) or not isinstance(descargas,bool):
-        raise TypeError("oculto y descargas deben ser booleanos.")
-    if not isinstance(capturar_graficos,bool):raise TypeError('capturar_graficos debe ser booleano.')
+        raise TypeError(_tr('oculto y descargas deben ser booleanos.'))
+    if not isinstance(capturar_graficos,bool):raise TypeError(_tr('capturar_graficos debe ser booleano.'))
     if contexto not in CONTEXTS:
-        raise ValueError("Contexto válido: " + ", ".join(CONTEXTS))
+        raise ValueError(_tr('Contexto válido: ') + ", ".join(CONTEXTS))
     if formato not in FORMATS:
-        raise ValueError("Formato válido: " + ", ".join(FORMATS))
+        raise ValueError(_tr('Formato válido: ') + ", ".join(FORMATS))
     if apariencia not in {"pynotas", "surfia"}:
-        raise ValueError("La apariencia disponible es pynotas.")
+        raise ValueError(_tr('La apariencia disponible es pynotas.'))
     if nivel not in {"inicial", "intermedio", "avanzado"}:
-        raise ValueError("Nivel válido: inicial, intermedio, avanzado.")
+        raise ValueError(_tr('Nivel válido: inicial, intermedio, avanzado.'))
     if not isinstance(objetivo, str):
-        raise TypeError("El objetivo debe ser texto.")
+        raise TypeError(_tr('El objetivo debe ser texto.'))
     shell = shell if shell is not None else current_shell()
     if shell is None:
-        raise RuntimeError("activar() requiere Colab/Jupyter/IPython; usa generar() para HTML independiente.")
-    options = dict(formato=formato, apariencia=apariencia, nivel=nivel, objetivo=objetivo, oculto=oculto, descargas=descargas, contexto=contexto, capturar_graficos=capturar_graficos)
+        raise RuntimeError(_tr('activar() requiere Colab/Jupyter/IPython; usa generar() para HTML independiente.'))
+    options = dict(formato=formato, apariencia=apariencia, nivel=nivel, objetivo=objetivo, oculto=oculto, descargas=descargas, contexto=contexto, capturar_graficos=capturar_graficos, idioma=idioma)
     observer = getattr(shell, SLOT, None)
     if observer is not None and not isinstance(observer, Observer):
         observer.stop()
@@ -173,6 +181,7 @@ def diagnostics():
                 laminas_generadas=observer.generated if observer else 0,
                 explicacion_oculta=observer.options["oculto"] if observer else True,
                 contexto=observer.options["contexto"] if observer else "auto",
+                idioma=observer.options.get("idioma", "es") if observer else "es",
                 imagenes_en_ultima_lamina=len(observer.last_model.figures) if observer and observer.last_model else 0,
                 ultimo_aviso=(observer.last_error if observer else None) or _startup_error)
 
@@ -210,5 +219,5 @@ def auto_activate():
     except ImportError:
         return False
     except Exception as error:
-        _startup_error = f"No se pudo activar automáticamente: {type(error).__name__}: {error}"
+        _startup_error = _tr('No se pudo activar automáticamente: {p0}: {p1}', p0=(type(error).__name__), p1=(error))
         return False

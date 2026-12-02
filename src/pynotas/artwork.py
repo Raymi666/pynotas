@@ -3,6 +3,7 @@
 All diagrams are conceptual. This module never evaluates code, reads notebook
 variables, or reconstructs results. SVG and PDF consume the same primitives.
 """
+from .i18n import tr as _tr, localize_static as _local
 import math
 from dataclasses import dataclass
 
@@ -32,13 +33,13 @@ def theme_for(model, representation):
     from .illustrations import kind_for
     from .model import is_preparation
     if representation.format == 'decisiones':
-        return THEMES['decision']
+        return _local(THEMES)['decision']
     if is_preparation(model):
-        return THEMES['resources']
+        return _local(THEMES)['resources']
     kind = kind_for(tuple(t.key for t in model.theories))
     if kind == 'code' and representation.format == 'despiece':
         kind = 'expression'
-    return THEMES[kind]
+    return _local(THEMES)[kind]
 
 
 def wave(p, x, y, w, h, color, squared=False):
@@ -95,8 +96,8 @@ def draw(p, x, y, w, theme, keys=(), steps=(), resources=(), decision=None):
         for yy in range(16, h-8, 22):
             p.circle(x+xx, y+yy, .55, '#28434D')
     p.rect(x+14, y+13, 3, 10, theme.bright, 1)
-    p.text(x+24, y+21, 'MAPA VISUAL', 7.4, theme.bright, 'PyNotasBold')
-    p.text(x+w-202, y+21, 'Esquema conceptual · sin resultados', 7, '#C3D4D8')
+    p.text(x+24, y+21, _tr('MAPA VISUAL'), 7.4, theme.bright, 'PyNotasBold')
+    p.text(x+w-202, y+21, _tr('Esquema conceptual · sin resultados'), 7, '#C3D4D8')
 
     if kind == 'network':
         layers = [[(x+72,y+q) for q in (56,83,110)],
@@ -111,17 +112,17 @@ def draw(p, x, y, w, theme, keys=(), steps=(), resources=(), decision=None):
                 p.circle(xx, yy, 12, '#3B465E')
                 p.circle(xx, yy, 7.2, (theme.bright, '#82DDC5', theme.secondary)[i])
                 p.circle(xx, yy, 2.3, '#FFFFFF')
-        for xx, label in [(x+40,'Entradas'),(x+172,'Capas conectadas'),(x+317,'Salidas')]:
+        for xx, label in [(x+40,_tr('Entradas')),(x+172,_tr('Capas conectadas')),(x+317,_tr('Salidas'))]:
             p.text(xx, y+143, label, 8, '#EDF7F6')
         p.line(x+385,y+45,x+385,y+124,'#45616A',.8)
-        _label(p,x+399,y+61,'Cada conexión participa en el cálculo.',w-414,'#E2EAF0',9)
-        _label(p,x+399,y+107,'La cantidad de nodos es ilustrativa.',w-414,'#B5C8D0',7.4)
+        _label(p,x+399,y+61,_tr('Cada conexión participa en el cálculo.'),w-414,'#E2EAF0',9)
+        _label(p,x+399,y+107,_tr('La cantidad de nodos es ilustrativa.'),w-414,'#B5C8D0',7.4)
 
     elif kind == 'signal':
         is_rms = 'rms' in keys
-        labels = ('Datos reales','Elevar al cuadrado','Promediar','Obtener la raíz') if is_rms else tuple(steps)
+        labels = (_tr('Datos reales'),_tr('Elevar al cuadrado'),_tr('Promediar'),_tr('Obtener la raíz')) if is_rms else tuple(steps)
         if not labels:
-            labels = ('Muestras','Operación','Representación')
+            labels = (_tr('Muestras'),_tr('Operación'),_tr('Representación'))
         count = min(len(labels), 4)
         span = (w-30)/count
         for i, label in enumerate(labels[:count]):
@@ -153,11 +154,11 @@ def draw(p, x, y, w, theme, keys=(), steps=(), resources=(), decision=None):
             connector(p,x+104,y+81,x+221,y+107,theme.secondary)
             p.rect(x+223,y+39,154,35,'#244A65',7)
             p.rect(x+223,y+90,154,35,'#60463C',7)
-            p.text(x+237,y+61,'Entrenamiento',10,theme.bright,'PyNotasBold')
-            p.text(x+237,y+112,'Prueba',10,theme.secondary,'PyNotasBold')
-            _label(p,x+393,y+57,'Aprender con una parte.',w-407,'#D8E7F1',8.5)
-            _label(p,x+393,y+108,'Evaluar con otra.',w-407,'#F5DAC4',8.5)
-            p.text(x+38,y+139,'Conjunto de datos',8,'#E6EFF3')
+            p.text(x+237,y+61,_tr('Entrenamiento'),10,theme.bright,'PyNotasBold')
+            p.text(x+237,y+112,_tr('Prueba'),10,theme.secondary,'PyNotasBold')
+            _label(p,x+393,y+57,_tr('Aprender con una parte.'),w-407,'#D8E7F1',8.5)
+            _label(p,x+393,y+108,_tr('Evaluar con otra.'),w-407,'#F5DAC4',8.5)
+            p.text(x+38,y+139,_tr('Conjunto de datos'),8,'#E6EFF3')
         else:
             centers=(x+67,x+267,x+462)
             p.arrow(centers[0]+41,y+82,centers[1]-39,y+82,theme.bright)
@@ -165,7 +166,7 @@ def draw(p, x, y, w, theme, keys=(), steps=(), resources=(), decision=None):
             p.circle(centers[1],y+82,30,'#28465E')
             icon(p,centers[1],y+82,'braces',theme.bright)
             icon(p,centers[2],y+82,'dots',theme.secondary)
-            labels=tuple(steps) if len(steps)==3 else ('Datos','Operación reconocida','Salida conceptual')
+            labels=tuple(steps) if len(steps)==3 else (_tr('Datos'),_tr('Operación reconocida'),_tr('Salida conceptual'))
             for cx,label in zip(centers,labels):_label(p,cx-58,y+135,label,118,'#E6EFF3')
 
     elif kind == 'decision':
@@ -178,20 +179,20 @@ def draw(p, x, y, w, theme, keys=(), steps=(), resources=(), decision=None):
             rows=wrap(condition,92,8,'PyNotasMono')
             if len(rows)>2:rows=[rows[0],rows[1][:-1]+'…']
             for i,row in enumerate(rows):p.text(cx-46,cy+3+(i-(len(rows)-1)/2)*12,row,8,theme.bright,'PyNotasMono')
-            p.text(cx-28,cy-43,f'CONDICIÓN · L{decision.line}',6.8,theme.bright,'PyNotasBold')
+            p.text(cx-28,cy-43,_tr('CONDICIÓN · L{p0}', p0=(decision.line)),6.8,theme.bright,'PyNotasBold')
         else:p.text(cx-11,cy+10,'?',30,theme.bright,'PyNotasBold')
-        p.text(x+22,y+68,'Evaluar',11,'#F6EEE6','PyNotasBold')
-        p.text(x+22,y+83,'la condición',9,'#C7D6D9')
+        p.text(x+22,y+68,_tr('Evaluar'),11,'#F6EEE6','PyNotasBold')
+        p.text(x+22,y+83,_tr('la condición'),9,'#C7D6D9')
         p.arrow(x+121,cy,cx-67,cy,theme.bright)
         connector(p,cx+63,cy,x+389,y+49,'#90DBBA')
         connector(p,cx+63,cy,x+389,y+101,theme.secondary)
-        for yy,label,col in ((49,'Verdadero','#90DBBA'),(101,'Falso',theme.secondary)):
+        for yy,label,col in ((49,_tr('Verdadero'),'#90DBBA'),(101,_tr('Falso'),theme.secondary)):
             p.circle(x+399,y+yy,6,col);p.text(x+414,y+yy+4,label,10,col,'PyNotasBold')
-        p.text(x+157,y+131,'Se muestran alternativas; no una rama observada.',8,'#C7D6D9')
+        p.text(x+157,y+131,_tr('Se muestran alternativas; no una rama observada.'),8,'#C7D6D9')
 
     elif kind == 'resources':
         names=list(dict.fromkeys(resources))[:5]
-        if not names:names=[('','Recursos')]
+        if not names:names=[('',_tr('Recursos'))]
         span=(w-28)/len(names)
         from .layout import wrap,fonts
         for i,(qualified,name) in enumerate(names):
@@ -204,8 +205,8 @@ def draw(p, x, y, w, theme, keys=(), steps=(), resources=(), decision=None):
                 headline=qualified or name
                 if len(headline)>35:headline=headline[:34]+'…'
                 _label(p,x+160,y+66,headline,w-181,theme.bright,14)
-                p.text(x+160,y+96,'Nombre de uso: '+name,10,'#ECF1F8')
-                p.text(x+160,y+123,'Disponible para tus próximas instrucciones.',8,'#B9CED9')
+                p.text(x+160,y+96,_tr('Nombre de uso: ')+name,10,'#ECF1F8')
+                p.text(x+160,y+123,_tr('Disponible para tus próximas instrucciones.'),8,'#B9CED9')
             else:
                 for j,row in enumerate(wrap(name,span-18,8.4)):
                     p.text(cx-fonts().stringWidth(row,'PyNotas',8.4)/2,y+125+j*11,row,8.4,'#ECF1F8')
@@ -218,6 +219,6 @@ def draw(p, x, y, w, theme, keys=(), steps=(), resources=(), decision=None):
         icon(p,centers[1],y+82,'braces',theme.bright)
         icon(p,centers[2],y+82,'dots',theme.secondary)
         for a,b in zip(centers,centers[1:]):p.arrow(a+43,y+82,b-45,y+82,theme.bright)
-        for cx,label in zip(centers,('Datos de entrada','Instrucciones','Salida conceptual')):
+        for cx,label in zip(centers,(_tr('Datos de entrada'),_tr('Instrucciones'),_tr('Salida conceptual'))):
             p.text(cx-44,y+137,label,8.2,'#EEF5F5')
     return h

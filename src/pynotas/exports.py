@@ -1,4 +1,5 @@
 """In-memory local PDF/JPG export of the shared layout, never of executed code."""
+from .i18n import tr as _tr
 import io
 import math
 import threading
@@ -53,7 +54,7 @@ def pdf_bytes(document):
 
 def jpg_pages(pdf,dpi=300):
     if not isinstance(dpi,int) or isinstance(dpi,bool) or not 96<=dpi<=400:
-        raise ValueError('La resolución debe ser un entero entre 96 y 400 ppp.')
+        raise ValueError(_tr('La resolución debe ser un entero entre 96 y 400 ppp.'))
     import pypdfium2 as pdfium
     result=[]
     with _RENDER_LOCK, pdfium.PdfDocument(pdf) as doc:
@@ -62,7 +63,7 @@ def jpg_pages(pdf,dpi=300):
             scale=dpi/72
             width,height=page.get_size()
             if width*height*scale*scale>80_000_000 or max(width,height)*scale>65000:
-                raise ValueError("La imagen sería demasiado grande. Reduce dpi al exportar o divide la celda; no se corta la lámina.")
+                raise ValueError(_tr('La imagen sería demasiado grande. Reduce dpi al exportar o divide la celda; no se corta la lámina.'))
             # Avoid a spurious extra row when an exact physical page size lands
             # just above an integer due to floating-point multiplication.
             bitmap=page.render(scale=math.nextafter(scale,0.0))
@@ -85,17 +86,17 @@ def exportar(codigo,destino,*,formato=None,sobrescribir=False,dpi=300,**opciones
     from .notebook import current_shell,SLOT
     target=Path(destino)
     kind=(formato or target.suffix.lstrip('.')).lower()
-    if kind not in {'pdf','jpg','jpeg'}:raise ValueError('El formato de descarga debe ser pdf o jpg.')
-    if not isinstance(sobrescribir,bool):raise TypeError('sobrescribir debe ser booleano.')
+    if kind not in {'pdf','jpg','jpeg'}:raise ValueError(_tr('El formato de descarga debe ser pdf o jpg.'))
+    if not isinstance(sobrescribir,bool):raise TypeError(_tr('sobrescribir debe ser booleano.'))
     if codigo is None:
         obs=getattr(current_shell(),SLOT,None)
-        if not obs or obs.last_model is None:raise RuntimeError('Todavía no hay una lámina para exportar. Ejecuta una celda o proporciona código.')
-        if opciones:raise ValueError('Para exportar la última lámina no se aceptan opciones que cambien su contenido.')
+        if not obs or obs.last_model is None:raise RuntimeError(_tr('Todavía no hay una lámina para exportar. Ejecuta una celda o proporciona código.'))
+        if opciones:raise ValueError(_tr('Para exportar la última lámina no se aceptan opciones que cambien su contenido.'))
         model=obs.last_model;representation=obs.last_representation
     else:
         fmt=opciones.pop('representacion','auto')
-        model=analyze(codigo,opciones.pop('objetivo','Comprender cómo los datos se transforman en un resultado'),opciones.pop('nivel','inicial'),context=opciones.pop('contexto','auto'))
-        if opciones:raise TypeError('Opciones desconocidas: '+', '.join(opciones))
+        model=analyze(codigo,opciones.pop('objetivo','Comprender cómo los datos se transforman en un resultado'),opciones.pop('nivel','inicial'),context=opciones.pop('contexto','auto'),language=opciones.pop('idioma','es'))
+        if opciones:raise TypeError(_tr('Opciones desconocidas: ')+', '.join(opciones))
         representation=select(model,fmt)
     document=build(model,representation);pdf=pdf_bytes(document)
     blobs=[pdf] if kind=='pdf' else jpg_pages(pdf,dpi)

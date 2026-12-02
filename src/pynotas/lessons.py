@@ -1,4 +1,5 @@
 """Small reviewed local lessons. The renderer never evaluates or imports user code."""
+from .i18n import localize_static as _local
 from dataclasses import dataclass
 from .model import is_preparation
 
@@ -134,12 +135,12 @@ LESSONS['async_function'] = Lesson('async_function', 'Preparar una tarea asíncr
 
 def choose_lesson(model, representation):
     if is_preparation(model):
-        return LESSONS['preparation']
+        return _local(LESSONS)['preparation']
     if representation.format == 'decisiones':
-        return LESSONS['decision']
+        return _local(LESSONS)['decision']
     # No lessons from bodies of functions, branches or loops not expanded here.
     topics = {t for b in model.blocks for t in b.topics}
     for key in ('scale','scale_fit','read','export','duplicates','quality','correlation','group','spread','selection','mean','function','async_function','loop','errors','context','patterns','class'):
         if key in topics:
-            return LESSONS[key]
-    return LESSONS['generic']
+            return _local(LESSONS)[key]
+    return _local(LESSONS)['generic']

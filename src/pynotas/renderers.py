@@ -1,4 +1,5 @@
 """Tres renderizadores sobre el contrato pedagógico, sin acceder al AST."""
+from .i18n import tr as _tr
 from dataclasses import dataclass
 from html import escape
 import textwrap
@@ -41,11 +42,11 @@ def control_graph(model):
             for origin, label in incoming:
                 edges.append(Edge(origin, b.id, label))
             if b.kind == "decision":
-                yes = sequence(b.body, [(b.id, "Verdadero")])
-                no = sequence(b.alternative, [(b.id, "Falso")])
+                yes = sequence(b.body, [(b.id, _tr('Verdadero'))])
+                no = sequence(b.alternative, [(b.id, _tr('Falso'))])
                 if yes or no:
                     join = b.id + "_join"
-                    nodes.append(Node(join, "Continuar", kind="join"))
+                    nodes.append(Node(join, _tr('Continuar'), kind="join"))
                     for origin, label in yes + no:
                         edges.append(Edge(origin, join, label))
                     incoming = [(join, "")]
@@ -87,7 +88,7 @@ def expression_graph(expression):
         nodes.append(Node(ident, e.label, e.code, e.line, e.end_line, "operation"))
         for i, child in enumerate(e.children):
             child_id = visit(child)
-            edges.append(Edge(ident, child_id, "Izquierda" if i == 0 else "Derecha"))
+            edges.append(Edge(ident, child_id, _tr('Izquierda') if i == 0 else _tr('Derecha')))
         return ident
 
     visit(expression)
@@ -116,7 +117,7 @@ def main_lines(node):
         rows += [('code', line) for line in code_lines(node.code)]
     if node.result:
         label = node.result if len(node.result) <= 72 else node.result[:69] + '…'
-        rows += [('result', line) for line in textwrap.wrap('Guarda en: ' + label, 35)]
+        rows += [('result', line) for line in textwrap.wrap(_tr('Guarda en: ') + label, 35)]
     return rows
 
 
@@ -206,22 +207,22 @@ def svg_graph(nodes, edges, label, prefix):
 def render_despiece(model, prefix):
     nodes, edges = dependency_graph(model)
     result = '<p class="legend">Las flechas conectan un dato con los pasos de esta celda que usan su nombre.</p>'
-    result += svg_graph(nodes, edges, "Dependencias entre datos, operaciones y salida", prefix)
+    result += svg_graph(nodes, edges, _tr('Dependencias entre datos, operaciones y salida'), prefix)
     focus = next((b.expression for b in reversed(model.blocks) if b.expression), None)
     if focus:
         result += '<h3>Acercamiento · partes de la expresión</h3><p class="legend">Flechas = se compone de. No representan orden de evaluación.</p>'
-        result += svg_graph(*expression_graph(focus), "Operandos de la expresión", prefix + "-expr")
+        result += svg_graph(*expression_graph(focus), _tr('Operandos de la expresión'), prefix + "-expr")
     return result
 
 
 def render_flujo(model, prefix):
     return '<p class="legend">Sigue las flechas para leer los pasos. Cada flecha continúa si el paso anterior termina sin interrumpirse.</p>' + svg_graph(
-        *control_graph(model), "Secuencia estructural del código", prefix)
+        *control_graph(model), _tr('Secuencia estructural del código'), prefix)
 
 
 def render_decisiones(model, prefix):
     return '<p class="legend">Verdadero significa «sí»; falso significa «no». Se muestran los dos caminos posibles.</p>' + svg_graph(
-        *control_graph(model), "Condiciones y caminos posibles", prefix)
+        *control_graph(model), _tr('Condiciones y caminos posibles'), prefix)
 
 
 RENDERERS = {"despiece": render_despiece, "flujo": render_flujo, "decisiones": render_decisiones}

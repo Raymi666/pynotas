@@ -1,4 +1,5 @@
 """Letter pages that give the teacher's explanation priority over code and theory."""
+from .i18n import tr as _tr
 from .layout import Page,wrap,fonts,NAVY,INK,MUTED,LINE
 from .reading_layout import ReadingDocument
 from .artwork import theme_for
@@ -40,12 +41,12 @@ class LetterBuilder:
     def page(self):return self.pages[-1]
 
     def new_page(self):
-        if len(self.pages)>=24:raise ValueError('La explicación necesita más de 24 hojas carta. Divide la celda en tareas.')
+        if len(self.pages)>=24:raise ValueError(_tr('La explicación necesita más de 24 hojas carta. Divide la celda en tareas.'))
         p=Page(self.title,width=WIDTH,height=HEIGHT);self.pages.append(p)
         p.rect(0,0,WIDTH,HEIGHT,PAPER,0);p.rect(0,0,5,HEIGHT,self.theme.accent,0)
         p.text(MARGIN,29,'PyNotas',13,NAVY,'PyNotasBold')
-        p.text(119,29,'PYTHON PASO A PASO',8,self.theme.accent,'PyNotasBold')
-        p.text(459,29,'CARTA · v'+__version__,8,MUTED)
+        p.text(119,29,_tr('PYTHON PASO A PASO'),8,self.theme.accent,'PyNotasBold')
+        p.text(459,29,_tr('CARTA · v')+__version__,8,MUTED)
         p.line(MARGIN,39,END,39,LINE)
         size=18 if len(self.pages)==1 else 12
         self.y=p.paragraph(MARGIN,61,self.title,560,size,NAVY,'PyNotasBold',size*1.2)+5
@@ -61,8 +62,8 @@ class LetterBuilder:
 
     def headings(self):
         self.ensure(23)
-        self.page.text(MARGIN,self.y+9,'VAMOS LÍNEA A LÍNEA',8.5,self.theme.accent,'PyNotasBold')
-        self.page.text(170,self.y+9,'Qué hacemos · con qué datos · dónde queda',8,MUTED)
+        self.page.text(MARGIN,self.y+9,_tr('VAMOS LÍNEA A LÍNEA'),8.5,self.theme.accent,'PyNotasBold')
+        self.page.text(170,self.y+9,_tr('Qué hacemos · con qué datos · dónde queda'),8,MUTED)
         self.y+=23
 
     def step(self,step,index):
@@ -73,12 +74,12 @@ class LetterBuilder:
         content += [('aside',row) for row in wrap(step.aside,TEXT_WIDTH-15,9.5)] if step.aside else []
         content += [('code',row) for row in code]
         spacing={'detail':14.5,'aside':13,'code':11}
-        scope=' / '.join(step.scope).replace('Si es verdadero · ','Si se cumple: ').replace('Si es falso · ','Si no se cumple: ')
+        scope=' / '.join(step.scope).replace(_tr('Si es verdadero · '),_tr('Si se cumple: ')).replace(_tr('Si es falso · '),_tr('Si no se cumple: '))
         scope_lines=wrap(scope,TEXT_WIDTH,8,'PyNotasBold') if scope else []
         trace=f'L{step.line}' if step.line==step.end_line else f'L{step.line}-{step.end_line}'
         heading=wrap(step.title+' · '+trace,TEXT_WIDTH,10,'PyNotasBold')
         header_h=14*len(heading)+10*len(scope_lines)+5
-        if header_h>550:raise ValueError('Esta instrucción tiene demasiados niveles o un nombre demasiado largo. Divide la celda en tareas.')
+        if header_h>550:raise ValueError(_tr('Esta instrucción tiene demasiados niveles o un nombre demasiado largo. Divide la celda en tareas.'))
         while content:
             full_h=header_h+sum(spacing[k] for k,_ in content)+25
             if self.y+full_h>BOTTOM and full_h<BOTTOM-125:
@@ -118,26 +119,26 @@ class LetterBuilder:
             p.line(CODE_X,self.y-2,END,self.y-2,LINE,.5)
             if content:
                 self.new_page();self.headings()
-                heading=wrap(step.title+' · '+trace+' · continuación',TEXT_WIDTH,10,'PyNotasBold')
+                heading=wrap(step.title+' · '+trace+_tr(' · continuación'),TEXT_WIDTH,10,'PyNotasBold')
                 header_h=14*len(heading)+10*len(scope_lines)+5
 
     def finish(self):
         for i,p in enumerate(self.pages,1):
             p.line(MARGIN,756,END,756,LINE)
-            p.text(MARGIN,769,'PyNotas · CARTA 21,59 × 27,94 cm',7.3,self.theme.accent,'PyNotasBold')
+            p.text(MARGIN,769,_tr('PyNotas · CARTA 21,59 × 27,94 cm'),7.3,self.theme.accent,'PyNotasBold')
             p.text(522,769,f'{i} / {len(self.pages)}',7.5,MUTED)
-            p.text(MARGIN,782,'Leemos el código sin ejecutarlo otra vez. El resultado real está en la salida original de tu celda.',7,MUTED)
+            p.text(MARGIN,782,_tr('Leemos el código sin ejecutarlo otra vez. El resultado real está en la salida original de tu celda.'),7,MUTED)
         return ReadingDocument(self.title,self.theme,self.pages)
 
 
 def build(model,representation):
-    title=model.case.title if model.case else 'Entendamos tu código, paso a paso'
+    title=model.case.title if model.case else _tr('Entendamos tu código, paso a paso')
     b=LetterBuilder(title,theme_for(model,representation))
     b.headings()
     for i,step in enumerate(model.steps,1):b.step(step,i)
-    if not model.steps:b.paragraph('No hay instrucciones Python para explicar. '+model.source)
-    if model.objective!='Comprender cómo los datos se transforman en un resultado':
-        b.paragraph('Objetivo: '+model.objective,9)
+    if not model.steps:b.paragraph(_tr('No hay instrucciones Python para explicar. ')+model.source)
+    if model.objective!=_tr('Comprender cómo los datos se transforman en un resultado'):
+        b.paragraph(_tr('Objetivo: ')+model.objective,9)
     # Domain catalogs remain in the model for other consumers. The student sheet
     # concentrates on learning to program; no speculative theory is inserted.
     return b.finish()

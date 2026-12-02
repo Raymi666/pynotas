@@ -1,4 +1,5 @@
 """One paginated drawing model shared by SVG, PDF and JPG. Coordinates in points."""
+from .i18n import tr as _tr
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -93,13 +94,13 @@ class Document:
     @property
     def page(self):return self.pages[-1]
     def new_page(self):
-        if len(self.pages)>=24:raise ValueError("La explicación necesita más de 24 páginas; divide la celda en pasos más pequeños.")
+        if len(self.pages)>=24:raise ValueError(_tr('La explicación necesita más de 24 páginas; divide la celda en pasos más pequeños.'))
         p=Page(self.title);self.pages.append(p)
         first=len(self.pages)==1
         p.rect(0,0,WIDTH,HEIGHT,'#FBFAF6',0)
         p.rect(0,0,7,HEIGHT,self.theme.accent,0)
         p.text(32,28,'PyNotas',13,NAVY,'PyNotasBold')
-        p.text(109,28,'/  CÓDIGO QUE SE ENTIENDE',7.3,MUTED,'PyNotasBold')
+        p.text(109,28,_tr('/  CÓDIGO QUE SE ENTIENDE'),7.3,MUTED,'PyNotasBold')
         p.text(494,28,'v'+__version__,8.5,self.theme.accent,'PyNotasBold')
         p.line(32,39,563,39,LINE,.8)
         if first:
@@ -160,14 +161,14 @@ class Document:
             if rows:self.new_page()
     def code(self,source):
         from .syntax import colored_lines
-        self.section('El código que estás leyendo')
+        self.section(_tr('El código que estás leyendo'))
         items=[]
         for number,(line,colors) in enumerate(colored_lines(source),1):
             offset=0
             for i,row in enumerate(wrap(line,479,9.1,'PyNotasMono')):
                 items.append((str(number) if i==0 else '↳',row,colors[offset:offset+len(row)]))
                 offset+=len(row)
-        if not items:self.paragraphs('No hay instrucciones Python para representar.');return
+        if not items:self.paragraphs(_tr('No hay instrucciones Python para representar.'));return
         while items:
             self.ensure(66)
             count=min(len(items),max(1,int((778-self.y-24)/14)))
@@ -187,7 +188,7 @@ class Document:
                     self.page.text(x,baseline,row[offset:end],9.1,color,'PyNotasMono')
                     offset=end
             self.y+=len(part)*14+39
-            if items:self.new_page();self.section('El código · continuación')
+            if items:self.new_page();self.section(_tr('El código · continuación'))
 
     def tiles(self,items,accent=False):
         """Editorial annotations, with full-width pagination for long content."""
@@ -220,7 +221,7 @@ class Document:
 
     def flow(self,steps):
         if not steps:return
-        self.section('El recorrido de los datos')
+        self.section(_tr('El recorrido de los datos'))
         for offset in range(0,len(steps),4):
             row=steps[offset:offset+4];w=(531-15*(len(row)-1))/len(row)
             wrapped=[wrap(s,w-18,9.5) for s in row];h=37+max(map(len,wrapped))*13
@@ -237,11 +238,11 @@ class Document:
         self.ensure(h+80)
         p=self.page;y=self.y
         p.rect(46,y,503,h,'#fff3e9')
-        p.text(60,y+19,'CONDICIÓN · dos caminos posibles',10,'#95481f','PyNotasBold')
+        p.text(60,y+19,_tr('CONDICIÓN · dos caminos posibles'),10,'#95481f','PyNotasBold')
         for i,row in enumerate(rows):p.text(60,y+39+i*14,row,9.5,INK,'PyNotasMono')
         p.line(297,y+h,297,y+h+15,TEAL)
         p.line(162,y+h+15,430,y+h+15,TEAL)
-        for x,label in [(162,'Verdadero: seguir rama sí'),(430,'Falso: seguir rama no')]:
+        for x,label in [(162,_tr('Verdadero: seguir rama sí')),(430,_tr('Falso: seguir rama no'))]:
             p.line(x,y+h+15,x,y+h+26,TEAL)
             p.rect(x-119,y+h+26,238,30,PALE)
             p.text(x-107,y+h+45,label,9.5,TEAL)
@@ -249,7 +250,7 @@ class Document:
 
     def expression(self,expression):
         """Show operands feeding an operation, never as a sequence of operations."""
-        self.section('Despiece · las partes de la expresión')
+        self.section(_tr('Despiece · las partes de la expresión'))
         children=expression.children
         if len(children)!=2:
             self.card(expression.label,expression.code);return
@@ -261,7 +262,7 @@ class Document:
             self.card(expression.label,expression.code);return
         self.ensure(total)
         p=self.page;y=self.y
-        for x,lines,label in zip((32,307),rows,('Parte izquierda','Parte derecha')):
+        for x,lines,label in zip((32,307),rows,(_tr('Parte izquierda'),_tr('Parte derecha'))):
             p.rect(x,y,256,h,PAPER);p.text(x+12,y+16,label,9,MUTED)
             for i,row in enumerate(lines):p.text(x+12,y+33+i*13,row,9,INK,'PyNotasMono')
             p.line(x+128,y+h,x+128,y+h+12,TEAL)
@@ -276,9 +277,9 @@ class Document:
     def footer(self):
         for i,p in enumerate(self.pages,1):
             p.line(32,799,563,799)
-            p.text(32,815,'PyNotas '+__version__+'  /  APUNTES VISUALES DE PYTHON',7.6,self.theme.accent,'PyNotasBold')
+            p.text(32,815,'PyNotas '+__version__+_tr('  /  APUNTES VISUALES DE PYTHON'),7.6,self.theme.accent,'PyNotasBold')
             p.text(515,815,f'{i:02d} / {len(self.pages):02d}',8,self.theme.accent,'PyNotasBold')
-            p.text(32,829,'Lectura local, sin volver a ejecutar. Resultados en la salida original de la celda.',7.2,MUTED)
+            p.text(32,829,_tr('Lectura local, sin volver a ejecutar. Resultados en la salida original de la celda.'),7.2,MUTED)
 
 
 def build_paginated(model,representation):
@@ -295,7 +296,7 @@ def build_paginated(model,representation):
            [(r.qualified_name,r.access_name or r.binding) for b in model.blocks for r in b.resources],
            hero_decision)
     d.code(model.source)
-    if not model.blocks:d.paragraphs('No hay instrucciones Python para representar.')
+    if not model.blocks:d.paragraphs(_tr('No hay instrucciones Python para representar.'))
     if representation.format=='despiece' and not theories:
         focus=next((b.expression for b in reversed(model.blocks) if b.expression),None)
         if focus:d.expression(focus)
@@ -303,10 +304,10 @@ def build_paginated(model,representation):
         # Signals place the complete short route inside the illustration.
         # Other families keep the reviewed route as one typographic annotation.
         if d.theme.kind!='signal':
-            d.paragraphs('Recorrido conceptual: '+' → '.join(theories[0].steps),8.8,d.theme.accent)
+            d.paragraphs(_tr('Recorrido conceptual: ')+' → '.join(theories[0].steps),8.8,d.theme.accent)
     elif model.blocks and lesson.incoming and d.theme.kind not in {'resources','decision'}:
-        d.paragraphs('Recorrido conceptual: '+' → '.join((lesson.incoming,lesson.action,lesson.outgoing)),8.8,d.theme.accent)
-    d.section('Paso a paso · qué hace Python')
+        d.paragraphs(_tr('Recorrido conceptual: ')+' → '.join((lesson.incoming,lesson.action,lesson.outgoing)),8.8,d.theme.accent)
+    d.section(_tr('Paso a paso · qué hace Python'))
     def explain(blocks,path='',pending=None):
         owns_pending=pending is None
         if pending is None:pending=[]
@@ -320,34 +321,38 @@ def build_paginated(model,representation):
                     # The opening already teaches this exact idea. Avoid printing
                     # the same paragraph twice, while retaining resource identity.
                     purpose=theories[0].title+'.' if theories and r.purpose==theories[0].idea else r.purpose
-                    return r.qualified_name+': '+purpose+' Nombre de uso: '+(r.access_name or r.binding)+'.'
+                    return r.qualified_name+': '+purpose+_tr(' Nombre de uso: ')+(r.access_name or r.binding)+'.'
                 body=' '.join(resource_text(r) for r in b.resources)
             pending.append(((path+' · ' if path else '')+trace+' · '+b.title,body))
             if b.kind=='decision':
                 if b is not hero_decision:
                     flush();d.branch(b.code)
-                explain(b.body,'Si es verdadero',pending);explain(b.alternative,'Si es falso',pending)
+                explain(b.body,_tr('Si es verdadero'),pending);explain(b.alternative,_tr('Si es falso'),pending)
             for sec in b.sections:
-                flush();d.section('Dentro de la estructura')
+                flush();d.section(_tr('Dentro de la estructura'))
                 d.paragraphs(sec.label,10,MUTED);explain(sec.blocks,pending=pending)
         if owns_pending:flush()
     explain(model.blocks)
-    d.section('La teoría que da sentido al código')
+    d.section(_tr('La teoría que da sentido al código'))
     if theories:
         d.tiles([(t.title+' · L'+str(t.line), t.meaning if i==0 else t.idea+' '+t.meaning) for i,t in enumerate(theories)],True)
-        d.paragraphs('Para profundizar · documentación de las operaciones:',8,MUTED)
+        d.paragraphs(_tr('Para profundizar · documentación de las operaciones:'),8,MUTED)
         for t in theories:d.paragraphs(t.source,7.4,MUTED)
     else:
-        d.tiles([('La idea, en simple',lesson.meaning)],True)
+        d.tiles([(_tr('La idea, en simple'),lesson.meaning)],True)
         if lesson.glossary:d.paragraphs(' · '.join(term+': '+meaning for term,meaning in lesson.glossary),9)
-        if lesson.source:d.paragraphs('Referencia: '+lesson.source,7.4,MUTED)
-    if model.objective!='Comprender cómo los datos se transforman en un resultado':d.card('Objetivo',model.objective)
+        if lesson.source:d.paragraphs(_tr('Referencia: ')+lesson.source,7.4,MUTED)
+    if model.objective!=_tr('Comprender cómo los datos se transforman en un resultado'):d.card(_tr('Objetivo'),model.objective)
     for note in model.notes:d.paragraphs(note,9,MUTED)
-    d.paragraphs('Lectura estática: reconoce operaciones por su sintaxis; no verifica tipos, unidades, resultados ni caminos ejecutados.',8,MUTED)
+    d.paragraphs(_tr('Lectura estática: reconoce operaciones por su sintaxis; no verifica tipos, unidades, resultados ni caminos ejecutados.'),8,MUTED)
     d.footer()
     return d
 
 
+from .i18n import model_language
+
+
+@model_language
 def build(model,representation):
     """US Letter pages, preserving legible type and every source instruction."""
     from .infographic import build as reading_build
