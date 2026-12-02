@@ -13,3 +13,8 @@ for _name in ['_version', 'analysis_context', 'analyzer', 'artwork', 'capture', 
 
 def __getattr__(name):
     return getattr(_pynotas, name)
+
+for _name in ['i18n', 'data_reading', 'data_chains', 'learning']:
+    _module = _importlib.import_module('pynotas.' + _name)
+    _sys.modules[__name__ + '.' + _name] = _module
+    globals()[_name] = _module
